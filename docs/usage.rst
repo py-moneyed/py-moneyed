@@ -27,6 +27,9 @@ dimensional behavior, e.g. you cannot multiply two Money instances, nor can you
 add a Money instance to a non-Money number; dividing a Money instance by another
 results in a Decimal value, etc.
 
+Subtraction between two amounts uses the current Decimal context to round
+the result of the subtraction.
+
 The :class:`Currency` class is also provided. All ISO 4217 currencies are
 available by importing from the ``moneyed`` module by their 3-letter code, as
 pre-built :class:`Currency` objects.

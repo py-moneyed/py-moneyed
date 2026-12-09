@@ -1,6 +1,6 @@
 import warnings
 from copy import deepcopy
-from decimal import Decimal
+from decimal import Decimal, localcontext
 
 import pytest  # Works with less code, more consistency than unittest.
 from babel.core import get_global
@@ -164,6 +164,13 @@ class TestMoney:
     def test_sub(self) -> None:
         zeroed_test = self.one_million_bucks - self.one_million_bucks
         assert zeroed_test == Money(amount=0, currency=self.USD)
+
+    def test_sub_uses_decimal_context_once(self) -> None:
+        original = Money("1.234", self.USD)
+        with localcontext() as context:
+            context.prec = 3
+            assert original - Money("1.234", self.USD) == Money("0.000", self.USD)
+            assert original - Money("1.233", self.USD) == Money("0.001", self.USD)
 
     def test_sub_non_money(self) -> None:
         with pytest.raises(TypeError):
