@@ -232,7 +232,16 @@ class Money:
         )
 
     def __sub__(self: M, other: SupportsNeg) -> M:
-        return self.__add__(-other)
+        if not isinstance(other, Money):
+            return self.__add__(-other)
+        if self.currency != other.currency:
+            raise TypeError(
+                "Cannot add or subtract two Money instances with different currencies."
+            )
+        return self.__class__(
+            amount=self.amount - other.amount,
+            currency=self.currency,
+        )
 
     def __rsub__(self: M, other: object) -> M:
         return (-self).__add__(other)
