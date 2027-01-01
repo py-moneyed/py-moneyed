@@ -318,7 +318,7 @@ class Money:
                     stacklevel=2,
                 )
             return self.__class__(
-                amount=(Decimal(str(other)) * self.amount / 100),
+                amount=(force_decimal(other) * self.amount / 100),
                 currency=self.currency,
             )
 

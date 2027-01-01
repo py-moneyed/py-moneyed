@@ -27,6 +27,16 @@ dimensional behavior, e.g. you cannot multiply two Money instances, nor can you
 add a Money instance to a non-Money number; dividing a Money instance by another
 results in a Decimal value, etc.
 
+Use ``%`` to calculate a percentage of a monetary amount. A ``Decimal``
+percentage is used directly, even if its subclass customizes how it is displayed.
+
+.. code-block:: python
+
+    >>> from decimal import Decimal
+    >>> from moneyed import Money, USD
+    >>> Decimal("2.5") % Money("80", USD)
+    Money('2.0', 'USD')
+
 The :class:`Currency` class is also provided. All ISO 4217 currencies are
 available by importing from the ``moneyed`` module by their 3-letter code, as
 pre-built :class:`Currency` objects.
