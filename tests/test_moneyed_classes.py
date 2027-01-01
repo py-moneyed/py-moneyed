@@ -236,6 +236,9 @@ class TestMoney:
     def test_rmod(self) -> None:
         assert 1 % self.one_million_bucks == Money(amount=10000, currency=self.USD)
 
+    def test_rmod_decimal_doesnt_use_str(self) -> None:
+        assert CustomDecimal("2.5") % Money("80", USD) == Money("2", USD)
+
     def test_rmod_bad(self) -> None:
         with pytest.raises(TypeError):
             assert self.one_million_bucks % self.one_million_bucks == 1  # type: ignore
