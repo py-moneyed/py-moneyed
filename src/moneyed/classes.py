@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import warnings
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 from typing import TYPE_CHECKING, Protocol, TypeVar, cast, overload
 
 from babel import Locale
@@ -197,7 +197,13 @@ class Money:
         return f"Money('{self.amount}', '{self.currency}')"
 
     def __str__(self) -> str:
-        return format_money(self)
+        try:
+            return format_money(self)
+        except (ValueError, InvalidOperation):
+            # Older Babel versions cannot format NaN or infinity.
+            if self.amount.is_finite():
+                raise
+            return f"{self.amount} {self.currency.code}"
 
     def __hash__(self) -> int:
         return hash((self.amount, self.currency))
