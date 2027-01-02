@@ -1,6 +1,7 @@
 import warnings
 from copy import deepcopy
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
+from unittest.mock import patch
 
 import pytest  # Works with less code, more consistency than unittest.
 from babel.core import get_global
@@ -144,6 +145,21 @@ class TestMoney:
         # Conversion to text use default locale, so results vary
         # depending on system setup. Just assert that we don't crash.
         assert isinstance(str(self.one_million_bucks), str)
+
+    @pytest.mark.parametrize("amount", ["NaN", "Infinity", "-Infinity"])
+    def test_str_nonfinite(self, amount: str) -> None:
+        # Babel's localized representation varies with version and locale.
+        money = Money(Decimal(amount), "USD")
+        assert str(money)
+        assert str(money.amount) == amount
+
+    def test_str_fallback_for_older_babel(self) -> None:
+        with patch("moneyed.classes.format_money", side_effect=ValueError):
+            assert str(Money("NaN", "USD")) == "NaN USD"
+            with pytest.raises(ValueError):
+                str(Money("1", "USD"))
+        with patch("moneyed.classes.format_money", side_effect=InvalidOperation):
+            assert str(Money("-Infinity", "EUR")) == "-Infinity EUR"
 
     def test_hash(self) -> None:
         assert self.one_million_bucks in {self.one_million_bucks}
